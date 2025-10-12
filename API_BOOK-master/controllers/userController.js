@@ -9,16 +9,16 @@ export const createUser = async (req, res) => {
         message: 'Le mot de passe doit contenir au moins 5 caractères.',
       });
     }
-    const existing = await userService.findUserByEmail(email);
-    if (existing) {
-      return res.status(400).json({ message: 'Email déjà utilisé.' });
-    }
     const user = await userService.createUser({ email, password });
     return res.status(201).json({
       message: 'Utilisateur créé avec succès',
-      userId: user._id, // eslint-disable-line no-underscore-dangle
+      userId: user._id,
     });
   } catch (err) {
+    // Gestion de l'erreur d'unicité MongoDB
+    if (err.code === 11000) {
+      return res.status(400).json({ message: 'Email déjà utilisé.' });
+    }
     return res.status(500).json({ message: err.message });
   }
 };

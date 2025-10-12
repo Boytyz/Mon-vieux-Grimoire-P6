@@ -73,36 +73,6 @@ app.use(
   })
 );
 
-// Middleware pour exclure les routes publiques
-app.use((req, res, next) => {
-  const publicRoutes = [
-    { path: "/api/auth/login", method: "POST" },
-    { path: "/api/auth/signup", method: "POST" },
-    { path: "/api/books", method: "GET" },
-    { path: "/api/books/bestrating", method: "GET" },
-  ];
-
-  // Vérifier les routes publiques exactes
-  const isPublicRoute = publicRoutes.some(
-    (route) => req.path === route.path && req.method === route.method
-  );
-
-  // Vérifier les routes GET /api/books/:id
-  const isPublicBookRoute =
-    req.path.startsWith("/api/books/") &&
-    req.method === "GET" &&
-    !req.path.includes("/rating");
-
-  // Vérifier les routes uploads (fichiers statiques)
-  const isUploadRoute = req.path.startsWith("/uploads/");
-
-  if (isPublicRoute || isPublicBookRoute || isUploadRoute) {
-    return next();
-  }
-
-  requireAuth(req, res, next);
-});
-
 // Routes API avec préfixe /api
 app.use("/api/auth", userRoutes);
 app.use("/api/books", bookRoutes);

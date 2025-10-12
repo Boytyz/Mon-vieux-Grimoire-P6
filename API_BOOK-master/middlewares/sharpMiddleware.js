@@ -10,7 +10,7 @@ export const compressImage = async (req, res, next) => {
     const outputPath = path.join('uploads', outputFilename);
 
     await sharp(req.file.path)
-      .resize(1200)
+      .resize(450)
       .webp({ quality: 70 })
       .toFile(outputPath);
 

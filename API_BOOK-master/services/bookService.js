@@ -22,12 +22,10 @@ export async function createBook(bookData) {
   const book = new Book({
     ...bookData,
     ratings: [
-      {
-        userId: { type: String, required: true },
-        grade: { type: Number, required: true },
-      },
+      { userId: bookData.userId, 
+        grade: bookData.grade,
+        }
     ],
-    averageRating: { type: Number, default: 0 },
   });
   return await book.save();
 }

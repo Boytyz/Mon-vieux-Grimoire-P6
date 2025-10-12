@@ -13,7 +13,8 @@ export function requireAuth(req, res, next) {
       token,
       process.env.JWT_SECRET || "votre_secret_jwt"
     );
-    req.user = decoded;
+    
+    req.user = { userId: decoded.userId };
     next();
   } catch (err) {
     res.status(401).json({ message: "Token invalide" });
