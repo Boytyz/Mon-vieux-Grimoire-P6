@@ -19,14 +19,25 @@ export async function getBestRatedBooks() {
 
 // Créer un nouveau livre
 export async function createBook(bookData) {
-  const book = new Book({
+  // validations minimales
+  if (!bookData || !bookData.title || !bookData.author || !bookData.userId || !bookData.imageUrl) {
+    throw new Error("Données de livre incomplètes (title, author, userId et imageUrl requis)");
+  }
+
+  const bookObj = {
     ...bookData,
-    ratings: [
-      { userId: bookData.userId, 
-        grade: bookData.grade,
-        }
-    ],
-  });
+    ratings: [],
+    averageRating: 0,
+  };
+
+  // Si une note initiale est fournie et valide, l'ajouter
+  if (typeof bookData.grade === "number" && bookData.grade >= 0 && bookData.grade <= 5) {
+    bookObj.ratings.push({ userId: bookData.userId, grade: bookData.grade });
+    const sum = bookObj.ratings.reduce((s, r) => s + r.grade, 0);
+    bookObj.averageRating = Math.round((sum / bookObj.ratings.length) * 10) / 10;
+  }
+
+  const book = new Book(bookObj);
   return await book.save();
 }
 
@@ -62,7 +73,7 @@ export async function addRating(bookId, userId, rating) {
 
   // Vérifier si l'utilisateur a déjà noté ce livre
   const existingRating = book.ratings.find(
-    (r) => r.userId.toString() === userId
+    (r) => r.userId.toString() === userId.toString()
   );
   if (existingRating) {
     throw new Error("Vous avez déjà noté ce livre");
